@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Devotional - Archive</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="nav-container">
+            <h1 class="nav-title">Daily Devotional</h1>
+            <ul class="nav-menu">
+                <li><a href="/static/index.html" class="nav-link">Playback</a></li>
+                <li><a href="/static/archive.html" class="nav-link active">Archive</a></li>
+                <li><a href="/static/settings.html" class="nav-link">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="loading-state" id="loadingState">
+            <div class="spinner"></div>
+            <p>Loading archive...</p>
+        </div>
+
+        <div class="error-state hidden" id="errorState">
+            <p class="error-message" id="errorMessage"></p>
+            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+        </div>
+
+        <div class="archive-container hidden" id="archiveContainer">
+            <div class="week-navigation">
+                <button class="btn btn-secondary" id="prevWeekBtn">← Previous Week</button>
+                <div class="week-info">
+                    <h2 id="weekRange"></h2>
+                    <p class="week-topic" id="weekTopic"></p>
+                </div>
+                <button class="btn btn-secondary" id="nextWeekBtn">Next Week →</button>
+            </div>
+
+            <div class="devotional-list" id="devotionalList">
+                <!-- Devotional items will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Modal for playing selected devotional -->
+        <div class="modal hidden" id="devotionalModal">
+            <div class="modal-content">
+                <button class="modal-close" id="modalClose">&times;</button>
+                
+                <div class="devotional-header">
+                    <h2 class="devotional-topic" id="modalTopic"></h2>
+                    <p class="devotional-date" id="modalDate"></p>
+                </div>
+
+                <div class="devotional-image-container">
+                    <img id="modalImage" class="devotional-image" alt="Devotional image">
+                </div>
+
+                <div class="audio-player-container">
+                    <audio id="modalAudioPlayer" class="audio-player" controls>
+                        <source id="modalAudioSource" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+
+                <div class="devotional-content">
+                    <div class="devotional-text" id="modalText"></div>
+                    
+                    <div class="devotional-verses" id="modalVerses">
+                        <h3>Scripture References</h3>
+                        <div id="modalVersesList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/archive.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Devotional - Today</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="nav-container">
+            <h1 class="nav-title">Daily Devotional</h1>
+            <ul class="nav-menu">
+                <li><a href="/static/index.html" class="nav-link active">Playback</a></li>
+                <li><a href="/static/archive.html" class="nav-link">Archive</a></li>
+                <li><a href="/static/settings.html" class="nav-link">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="loading-state" id="loadingState">
+            <div class="spinner"></div>
+            <p>Loading today's devotional...</p>
+        </div>
+
+        <div class="error-state hidden" id="errorState">
+            <p class="error-message" id="errorMessage"></p>
+            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+        </div>
+
+        <div class="devotional-container hidden" id="devotionalContainer">
+            <div class="devotional-header">
+                <h2 class="devotional-topic" id="devotionalTopic"></h2>
+                <p class="devotional-date" id="devotionalDate"></p>
+            </div>
+
+            <div class="devotional-image-container">
+                <img id="devotionalImage" class="devotional-image" alt="Devotional image">
+            </div>
+
+            <div class="audio-player-container">
+                <audio id="audioPlayer" class="audio-player" controls>
+                    <source id="audioSource" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div class="devotional-content">
+                <div class="devotional-text" id="devotionalText"></div>
+                
+                <div class="devotional-verses" id="devotionalVerses">
+                    <h3>Scripture References</h3>
+                    <div id="versesList"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/playback.js"></script>
+</body>
+</html>

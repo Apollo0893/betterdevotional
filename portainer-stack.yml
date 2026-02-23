@@ -1,0 +1,157 @@
+# Daily Devotional Website - Portainer Stack Configuration
+# 
+# This file provides a Portainer-compatible stack configuration for deploying
+# the Daily Devotional Website. Use this file when deploying through Portainer's
+# stack interface.
+#
+# DEPLOYMENT INSTRUCTIONS:
+# 1. In Portainer, navigate to Stacks > Add Stack
+# 2. Name your stack (e.g., "daily-devotional-website")
+# 3. Copy the contents of this file into the Web editor
+# 4. Scroll down to Environment Variables section
+# 5. Configure the environment variables listed below
+# 6. Click "Deploy the stack"
+#
+# VOLUME MOUNT REQUIREMENTS:
+# Before deploying, ensure the following directories exist on your host:
+# - /path/to/devotionals  (stores generated devotional audio and metadata)
+# - /path/to/music        (contains music files for pre/post devotional)
+# - /path/to/images       (image cache and default images)
+# - /path/to/config       (configuration files: config.yaml, topics.yaml)
+# - /path/to/logs         (application logs)
+#
+# Update the volume paths in the configuration below to match your host paths.
+
+version: '3.8'
+
+services:
+  devotional-website:
+    image: ghcr.io/yourusername/daily-devotional-website:latest
+    container_name: daily-devotional-website
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      # IMPORTANT: Update these paths to match your host system
+      # Devotional audio files and metadata
+      - /path/to/devotionals:/data/devotionals
+      # Music library for pre/post devotional songs
+      - /path/to/music:/data/music
+      # Image cache and default images
+      - /path/to/images:/data/images
+      # Configuration files (config.yaml, topics.yaml)
+      - /path/to/config:/data/config
+      # Logs directory
+      - /path/to/logs:/data/logs
+    environment:
+      # ============================================================
+      # OLLAMA LLM CONFIGURATION
+      # ============================================================
+      # URL of your Ollama LLM server
+      # Default: http://192.168.0.57:11434
+      - OLLAMA_URL=http://192.168.0.57:11434
+      
+      # Ollama model to use for devotional generation
+      # Default: llama3
+      # Options: llama3, llama2, mistral, etc.
+      - OLLAMA_MODEL=llama3
+      
+      # ============================================================
+      # JELLYFIN MEDIA SERVER CONFIGURATION (Optional)
+      # ============================================================
+      # URL of your Jellyfin media server
+      # Used for media library integration
+      # Default: http://192.168.0.67:8096
+      - JELLYFIN_URL=http://192.168.0.67:8096
+      
+      # Jellyfin API key for authentication
+      # Generate this in Jellyfin: Dashboard > API Keys
+      # Default: 5b8cc581a77f4ac1a25a6f69c78b43b6
+      - JELLYFIN_API_KEY=5b8cc581a77f4ac1a25a6f69c78b43b6
+      
+      # ============================================================
+      # FLASK APPLICATION CONFIGURATION
+      # ============================================================
+      # Flask environment mode
+      # Options: production, development
+      - FLASK_ENV=production
+      
+      # Flask application entry point
+      - FLASK_APP=src/app.py
+      
+      # ============================================================
+      # APPLICATION DATA PATHS
+      # ============================================================
+      # Base data directory (container path)
+      - DATA_PATH=/data
+      
+      # Configuration file path (container path)
+      - CONFIG_PATH=/data/config/config.yaml
+      
+      # Topics file path (container path)
+      - TOPICS_PATH=/data/config/topics.yaml
+      
+      # ============================================================
+      # OPTIONAL: IMAGE FETCHING API KEYS
+      # ============================================================
+      # Unsplash API key for fetching devotional images
+      # Get your key at: https://unsplash.com/developers
+      # - UNSPLASH_API_KEY=your_unsplash_api_key_here
+      
+      # Pixabay API key for fetching devotional images
+      # Get your key at: https://pixabay.com/api/docs/
+      # - PIXABAY_API_KEY=your_pixabay_api_key_here
+      
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/api/status', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# ============================================================
+# DEPLOYMENT NOTES
+# ============================================================
+#
+# 1. OLLAMA LLM SERVER:
+#    - Ensure your Ollama server is running and accessible at the configured URL
+#    - Test connectivity: curl http://192.168.0.57:11434/api/tags
+#    - The Ollama server must have the specified model downloaded
+#
+# 2. MUSIC LIBRARY:
+#    - Place MP3 files in the music directory before starting
+#    - The system will randomly select songs for pre/post devotional
+#    - If no music files are present, devotionals will be generated without music
+#
+# 3. CONFIGURATION FILES:
+#    - On first run, default config.yaml and topics.yaml will be created
+#    - You can pre-create these files with your preferred settings
+#    - Configuration can also be managed through the web interface
+#
+# 4. SCHEDULED GENERATION:
+#    - By default, devotionals are generated daily at 6:00 AM
+#    - Change the generation time in the web interface (Settings page)
+#    - Manual generation can be triggered via the web interface
+#
+# 5. NETWORK REQUIREMENTS:
+#    - The container needs network access to:
+#      * Ollama LLM server (for content generation)
+#      * Jellyfin server (optional, for media library integration)
+#      * Internet (optional, for image fetching from Unsplash/Pixabay)
+#
+# 6. RESOURCE REQUIREMENTS:
+#    - Minimum: 2GB RAM, 2 CPU cores
+#    - Recommended: 4GB RAM, 4 CPU cores
+#    - Storage: 10GB+ for devotional archives
+#
+# 7. ACCESSING THE WEB INTERFACE:
+#    - Once deployed, access the interface at: http://your-server-ip:5000
+#    - Main page: Daily devotional playback
+#    - Archive page: Browse past devotionals
+#    - Settings page: Configure system settings
+#
+# 8. TROUBLESHOOTING:
+#    - Check container logs: docker logs daily-devotional-website
+#    - Check application logs: /path/to/logs/devotional.log
+#    - Verify Ollama connectivity from container
+#    - Ensure volume permissions allow read/write access
